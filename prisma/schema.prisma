@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model RawMessageRecord {
+  id               String              @id
+  content          String
+  channel          String
+  actorId          String
+  correlationId    String?
+  metadataJson     String
+  processingStatus String
+  receivedAt       DateTime
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  parseResults     IntentParseRecord[]
+
+  @@index([processingStatus, receivedAt])
+}
+
+model IntentParseRecord {
+  id            String           @id
+  rawMessageId  String
+  parserName    String
+  parserVersion String
+  intentName    String
+  confidence    Float
+  summary       String?
+  commandsJson  String
+  notesJson     String
+  createdAt     DateTime         @default(now())
+  rawMessage    RawMessageRecord @relation(fields: [rawMessageId], references: [id], onDelete: Cascade)
+
+  @@index([rawMessageId, createdAt])
+}
+
+model DomainEventRecord {
+  id            String   @id
+  aggregateName String
+  aggregateId   String
+  eventName     String
+  payloadJson   String
+  occurredAt    DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([aggregateName, aggregateId, occurredAt])
+}
+
+model InboxItem {
+  id                 String   @id
+  title              String
+  body               String?
+  priority           String
+  status             String
+  sourceRawMessageId String?
+  sourceParseId      String?
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model FinanceEntry {
+  id                 String   @id
+  amountMinor        Int
+  currency           String
+  direction          String
+  category           String?
+  note               String?
+  happenedAt         DateTime
+  sourceRawMessageId String?
+  sourceParseId      String?
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+
+  @@index([direction, happenedAt])
+}
+
+model WorkItem {
+  id                 String   @id
+  title              String
+  detail             String?
+  status             String
+  dueAt              DateTime?
+  sourceRawMessageId String?
+  sourceParseId      String?
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model LifeOpsItem {
+  id                 String   @id
+  title              String
+  detail             String?
+  area               String?
+  status             String
+  dueAt              DateTime?
+  sourceRawMessageId String?
+  sourceParseId      String?
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Reminder {
+  id                 String   @id
+  title              String
+  note               String?
+  remindAt           DateTime
+  status             String
+  completedAt        DateTime?
+  sourceRawMessageId String?
+  sourceParseId      String?
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, remindAt])
+}
